@@ -13,7 +13,7 @@ class WholesaleCartDisplay {
   /**
    * Get detailed cart summary with savings.
    */
-  public function getCartSummaryWithSavings(OrderInterface $cart): array {
+    public function getCartSummaryWithSavings(OrderInterface $cart): array {
     if ($cart->bundle() !== 'wholesale_order') {
       return [];
     }
@@ -21,6 +21,9 @@ class WholesaleCartDisplay {
     $items = [];
     $original_subtotal = new Price('0', 'USD');
     $wholesale_subtotal = new Price('0', 'USD');
+    
+    // 收集缓存标签
+    $cache_tags = $cart->getCacheTags();
     
     foreach ($cart->getItems() as $item) {
       $purchased_entity = $item->getPurchasedEntity();
@@ -43,10 +46,10 @@ class WholesaleCartDisplay {
       // 计算节省金额
       $line_savings = $original_line_total->subtract($wholesale_line_total);
       
-      // 保存项目详情 - 确保有正确的标题
+      // 保存项目详情
       $item_data = [
-        'order_item_id' => $item->id(), // 添加订单项ID
-        'title' => $item->getTitle(), // 使用订单项标题
+        'order_item_id' => $item->id(),
+        'title' => $item->getTitle(),
         'quantity' => $quantity,
         'original_unit_price' => $original_price,
         'wholesale_unit_price' => $current_price,
@@ -62,15 +65,23 @@ class WholesaleCartDisplay {
         $item_data['variation_id'] = $purchased_entity->id();
         $item_data['sku'] = $purchased_entity->getSku();
         
+        // 添加缓存标签
+        $cache_tags = array_merge($cache_tags, $purchased_entity->getCacheTags());
+        
         // 如果是变体，获取产品ID
         if ($purchased_entity->getEntityTypeId() === 'commerce_product_variation') {
           $product = $purchased_entity->getProduct();
           if ($product) {
             $item_data['product_id'] = $product->id();
-            $item_data['product_title'] = $product->label(); // 添加产品标题
+            $item_data['product_title'] = $product->label();
+            // 添加产品缓存标签
+            $cache_tags = array_merge($cache_tags, $product->getCacheTags());
           }
         }
       }
+      
+      // 添加订单项缓存标签
+      $cache_tags = array_merge($cache_tags, $item->getCacheTags());
       
       $items[] = $item_data;
     }
@@ -88,6 +99,10 @@ class WholesaleCartDisplay {
       'savings_percentage' => $savings_percentage,
       'item_count' => count($items),
       'total_quantity' => array_sum(array_column($items, 'quantity')),
+      '#cache' => [
+        'tags' => array_unique($cache_tags),
+        'contexts' => ['user', 'session'],
+      ],
     ];
   }
   
@@ -128,4 +143,5 @@ class WholesaleCartDisplay {
       <span class="savings-percentage">(' . number_format($percentage, 1) . '%)</span>
     </div>';
   }
+
 }
