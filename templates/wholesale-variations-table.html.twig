@@ -1,0 +1,25 @@
+{#
+/**
+ * @file wholesale-variations-table.html.twig
+ * Template for wholesale variations table.
+ */
+#}
+<div class="table-wrapper">
+  <table{{ attributes.addClass('wholesale-variations-table') }}>
+    <thead>
+      <tr>
+        {% for column in header %}
+          <th{{ column.attributes }}>
+            {{ column.data }}
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    
+    <tbody>
+      {% for row in rows %}
+        {{ row.data }}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

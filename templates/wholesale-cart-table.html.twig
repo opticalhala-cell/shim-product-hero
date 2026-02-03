@@ -1,0 +1,30 @@
+<div class="wholesale-cart-table-wrapper">
+  <div class="table-responsive">
+    <table{{ attributes.addClass('wholesale-cart-table table table-hover align-middle') }}>
+      <thead class="table-light">
+        <tr>
+          <th class="header-product">{{ 'Product'|t }}</th>
+          <th class="header-price">{{ 'Price Comparison'|t }}</th>
+          <th class="header-quantity text-center">{{ 'Quantity'|t }}</th>
+          <th class="header-total text-end">{{ 'Line Total'|t }}</th>
+          <th class="header-actions text-center">{{ 'Actions'|t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          {% set row_classes = ['wholesale-cart-item'] %}
+          {% if item.moq and item.quantity < item.moq %}
+            {% set row_classes = row_classes|merge(['table-warning']) %}
+          {% endif %}
+          
+          <tr class="{{ row_classes|join(' ') }}">
+            {% include '@shim_product_hero/wholesale-cart-item.html.twig' with {
+              'item': item,
+              'attributes': create_attribute()
+            } %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

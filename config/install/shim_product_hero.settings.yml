@@ -1,0 +1,83 @@
+# 原有批发设置
+wholesale:
+  min_quantity: 12
+  quantity_step: 50
+  default_multiple: 12
+  max_quantity: 30000
+  enable_wholesale: true
+
+# 原有性能设置
+performance:
+  persist_orders: true
+  cleanup_enabled: true
+  cleanup_interval: 3600
+  cache_enabled: true
+  preview_timeout: 30
+
+# 原有调试设置
+debug:
+  enabled: false
+  log_level: info
+
+# 原有促销设置
+promotions:
+  enable_real_promotions: true
+  order_type: wholesale_order
+  apply_coupons_in_preview: true
+
+# 新增阶梯价格设置
+tier_pricing:
+  enabled: true
+  display_savings: true
+  show_tier_labels: true
+  rules:
+    -
+      min_quantity: 50
+      max_quantity: 299
+      discount_type: percentage
+      discount_value: 10
+      label: 'Tier 1 (50-299 items)'
+      enabled: true
+    -
+      min_quantity: 300
+      max_quantity: 999
+      discount_type: percentage
+      discount_value: 15
+      label: 'Tier 2 (300-999 items)'
+      enabled: true
+    -
+      min_quantity: 1000
+      max_quantity: 4999
+      discount_type: percentage
+      discount_value: 20
+      label: 'Tier 3 (1000-4999 items)'
+      enabled: true
+    -
+      min_quantity: 5000
+      max_quantity: 9999
+      discount_type: percentage
+      discount_value: 25
+      label: 'Tier 4 (5000-9999 items)'
+      enabled: true
+    -
+      min_quantity: 10000
+      max_quantity: 0
+      discount_type: percentage
+      discount_value: 30
+      label: 'Tier 5 (10000+ items)'
+      enabled: true
+
+# 新增表单显示设置
+form_display:
+  show_color_column: true
+  show_image_column: true
+  show_savings_column: true
+  show_quantity_step_hint: true
+  show_minimum_hint: true
+
+# 新增订单设置 - 使用 wholesale_order 和 wholesale_item
+order_settings:
+  order_type: wholesale_order
+  order_item_type: wholesale_order_item
+  auto_add_to_cart: true
+  redirect_to_checkout: false

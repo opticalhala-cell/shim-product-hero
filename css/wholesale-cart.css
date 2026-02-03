@@ -1,0 +1,27 @@
+.wholesale-cart-page .product-thumbnail img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.product-thumb.placeholder {
+  width: 80px;
+  height: 80px;
+  background: #f8f9fa;
+  border: 1px dashed #dee2e6;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6c757d;
+}
+
+.moq-warning-row {
+  background-color: #fff3cd !important;
+}
+
+.wholesale-cart-table th {
+  font-weight: 600;
+  border-bottom: 2px solid #dee2e6;
+}

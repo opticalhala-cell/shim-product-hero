@@ -1,0 +1,118 @@
+<tr{{ attributes.addClass('wholesale-cart-item align-middle') }} data-variation-id="{{ item.variation_id }}">
+  <td class="cell-product">
+    <div class="product-info d-flex align-items-center">
+      {% if item.product_image_rendered %}
+        <div class="product-thumbnail me-3">
+          {% if item.product_url %}
+            <a href="{{ item.product_url }}" class="product-link text-decoration-none" title="{{ 'View product details'|t }}">
+              {{ item.product_image_rendered|raw }}
+            </a>
+          {% else %}
+            {{ item.product_image_rendered|raw }}
+          {% endif %}
+        </div>
+      {% endif %}
+      
+      <div class="product-details">
+        {% if item.product_title %}
+          {% if item.product_url %}
+            <a href="{{ item.product_url }}" class="product-title-link text-decoration-none" title="{{ 'View product details'|t }}">
+              <div class="product-title fw-bold mb-1">{{ item.product_title }}</div>
+            </a>
+          {% else %}
+            <div class="product-title fw-bold mb-1">{{ item.product_title }}</div>
+          {% endif %}
+        {% endif %}
+        
+        {% if item.variation_title %}
+          <div class="variation-title text-muted small mb-1">{{ item.variation_title }}</div>
+        {% endif %}
+        
+        {% if item.sku %}
+          <div class="product-sku">
+            <span class="sku-label text-muted small">{{ 'SKU:'|t }}</span>
+            <span class="sku-value small ms-1">{{ item.sku }}</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </td>
+  
+  <td class="cell-price">
+    {% if item.original_unit_price and item.wholesale_unit_price %}
+      <div class="price-comparison">
+        <div class="original-price mb-1">
+          <span class="label text-muted small">{{ 'Original:'|t }}</span>
+          <span class="value ms-1">
+            <s class="text-muted">{{ item.original_unit_price|commerce_price_format }}</s>
+          </span>
+        </div>
+        <div class="wholesale-price mb-1">
+          <span class="label small">{{ 'Wholesale:'|t }}</span>
+          <span class="value ms-1 fw-bold text-success">{{ item.wholesale_unit_price|commerce_price_format }}</span>
+        </div>
+        <div class="savings">
+          <span class="label text-muted small">{{ 'You Save:'|t }}</span>
+          <span class="value ms-1 text-danger fw-bold">-{{ item.line_savings|commerce_price_format }}</span>
+          {% if item.savings_percentage %}
+            <span class="percentage small ms-1 text-muted">({{ item.savings_percentage }}%)</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </td>
+  
+  <td class="cell-quantity">
+    <div class="quantity-control d-flex align-items-center">
+      <div class="quantity-display">
+        <button class="btn btn-sm btn-outline-secondary qty-decrease" 
+                title="{{ 'Decrease quantity'|t }}">
+          <i class="fas fa-minus"></i>
+        </button>
+        <span class="quantity-value mx-2 fw-bold fs-5" 
+              data-current="{{ item.quantity }}"
+              data-step="{{ item.step|default(50) }}"
+              data-variation-id="{{ item.variation_id }}">
+          {{ item.quantity }}
+        </span>
+        <button class="btn btn-sm btn-outline-secondary qty-increase" 
+                title="{{ 'Increase quantity'|t }}">
+          <i class="fas fa-plus"></i>
+        </button>
+        <button class="btn btn-sm btn-link edit-quantity ms-2" 
+                title="{{ 'Edit quantity'|t }}">
+          <i class="fas fa-edit"></i>
+        </button>
+      </div>
+      {% if item.moq and item.quantity < item.moq %}
+        <div class="moq-warning ms-3" title="{{ 'Minimum Order Quantity not met'|t }}">
+          <small class="text-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            {{ 'MOQ: @moq'|t({'@moq': item.moq}) }}
+          </small>
+        </div>
+      {% endif %}
+    </div>
+  </td>
+  
+  <td class="cell-total">
+    <div class="line-total fw-bold fs-5">
+      {{ item.wholesale_line_total|commerce_price_format }}
+    </div>
+  </td>
+  
+  <td class="cell-actions">
+    {% if item.remove_url %}
+      <div class="action-buttons">
+        <a href="{{ item.remove_url }}" 
+           class="btn btn-sm btn-outline-danger remove-item"
+           data-order-item-id="{{ item.order_item_id }}"
+           data-title="{{ item.product_title }}"
+           title="{{ 'Remove item'|t }}">
+          <i class="fas fa-trash-alt"></i>
+          <span class="d-none d-sm-inline ms-1">{{ 'Remove'|t }}</span>
+        </a>
+      </div>
+    {% endif %}
+  </td>
+</tr>

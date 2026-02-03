@@ -1,0 +1,135 @@
+<?php
+
+/**
+ * @file
+ * Install/update functions for shim_product_hero module.
+ */
+
+use Drupal\commerce_order\Entity\OrderType;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\Core\Entity\Entity\EntityFormDisplay;
+use Drupal\Core\Entity\Entity\EntityViewDisplay;
+
+/**
+ * Implements hook_install().
+ */
+function shim_product_hero_install() {
+  // 确保批发订单类型存在并有工作流
+  $order_type = OrderType::load('wholesale_order');
+  if (!$order_type) {
+    // 创建批发订单类型
+    $order_type = OrderType::create([
+      'id' => 'wholesale_order',
+      'label' => 'Wholesale Order',
+      'workflow' => 'order_default', // 使用 Commerce 默认工作流
+      'refresh_mode' => 'always',
+      'refresh_frequency' => 30,
+    ]);
+    $order_type->save();
+    \Drupal::logger('shim_product_hero')->info('Wholesale order type created.');
+  }
+
+  // 添加批发状态字段
+  create_wholesale_status_field();
+}
+
+/**
+ * 创建批发状态字段
+ */
+function create_wholesale_status_field() {
+  $entity_type = 'commerce_order';
+  $bundle = 'wholesale_order';
+  $field_name = 'field_wholesale_status';
+
+  // 检查字段存储是否存在
+  $field_storage = \Drupal::entityTypeManager()
+    ->getStorage('field_storage_config')
+    ->load("{$entity_type}.{$field_name}");
+
+  if (!$field_storage) {
+    $field_storage = FieldStorageConfig::create([
+      'field_name' => $field_name,
+      'entity_type' => $entity_type,
+      'type' => 'list_string',
+      'settings' => [
+        'allowed_values' => [
+          'draft' => 'Draft',
+          'wholesale_draft' => 'Wholesale Draft',
+          'submitted' => 'Submitted',
+          'processed' => 'Processed',
+        ],
+      ],
+    ]);
+    
+    try {
+      $field_storage->save();
+      \Drupal::logger('shim_product_hero')->info('Field storage created.');
+    } catch (\Exception $e) {
+      \Drupal::logger('shim_product_hero')->error('Failed to create field storage: @error', [
+        '@error' => $e->getMessage(),
+      ]);
+      return;
+    }
+  }
+
+  // 检查字段实例是否存在
+  $field = \Drupal::entityTypeManager()
+    ->getStorage('field_config')
+    ->load("{$entity_type}.{$bundle}.{$field_name}");
+
+  if (!$field) {
+    $field = FieldConfig::create([
+      'field_storage' => $field_storage,
+      'bundle' => $bundle,
+      'label' => 'Wholesale Status',
+      'required' => FALSE,
+      'settings' => [
+        'handler' => 'default',
+      ],
+    ]);
+
+    try {
+      $field->save();
+      
+      // 配置表单显示
+      $form_display = \Drupal::service('entity_display.repository')
+        ->getFormDisplay($entity_type, $bundle);
+      if ($form_display) {
+        $form_display->setComponent($field_name, [
+          'type' => 'options_select',
+          'weight' => 50,
+        ])->save();
+        \Drupal::logger('shim_product_hero')->info('Form display configured.');
+      }
+
+      // 配置视图显示
+      $view_display = \Drupal::service('entity_display.repository')
+        ->getViewDisplay($entity_type, $bundle);
+      if ($view_display) {
+        $view_display->setComponent($field_name, [
+          'type' => 'list_default',
+          'label' => 'above',
+          'weight' => 50,
+        ])->save();
+        \Drupal::logger('shim_product_hero')->info('View display configured.');
+      }
+
+      \Drupal::logger('shim_product_hero')->info('Wholesale status field added.');
+      
+    } catch (\Exception $e) {
+      \Drupal::logger('shim_product_hero')->error('Failed to create field: @error', [
+        '@error' => $e->getMessage(),
+      ]);
+    }
+  }
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function shim_product_hero_uninstall() {
+  // 可选：清理字段
+  // 注意：通常不应该在卸载时删除字段，以免丢失数据
+  \Drupal::logger('shim_product_hero')->info('Module uninstalled. Field data preserved.');
+}

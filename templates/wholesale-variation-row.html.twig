@@ -1,0 +1,26 @@
+{#
+/**
+ * @file wholesale-variation-row.html.twig
+ * Template for wholesale variation row.
+ */
+#}
+<tr{{ attributes }}>
+  <td class="thumb-cell">
+    {{ thumb }}
+  </td>
+  <td class="color-cell">
+    <span class="color-value">{{ color }}</span>
+  </td>
+  <td class="sku-cell">
+    <span class="sku-value">{{ sku }}</span>
+  </td>
+  <td class="price-cell">
+    <span class="price-value">{{ price }}</span>
+  </td>
+  <td class="quantity-cell">
+    {{ quantity_input }}
+  </td>
+  <td class="line-total-cell">
+    {{ line_total }}
+  </td>
+</tr>

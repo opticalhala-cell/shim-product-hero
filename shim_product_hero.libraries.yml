@@ -1,0 +1,30 @@
+hero-styles:
+  version: 1.x
+  css:
+    component:
+      css/smart-form.css: {}
+    theme:
+      css/hero-styles.css: {}
+  js:
+    js/hero-behaviors.js: {}
+    js/wholesale-calculator.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupal.ajax
+    - core/once
+
+
+# 新增：批发购物车专用库
+wholesale_cart:
+  version: 1.x
+  css:
+    component:
+      css/wholesale-cart.css: {}
+  js:
+    js/wholesale-cart.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once
+    - core/drupal.ajax

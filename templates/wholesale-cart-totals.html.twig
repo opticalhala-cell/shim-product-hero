@@ -1,0 +1,58 @@
+<div{{ attributes.addClass('card border-0 shadow-sm h-100') }}>
+  <div class="card-body">
+    <h3 class="card-title mb-4 fw-bold">{{ 'Order Summary'|t }}</h3>
+    
+    <div class="totals-table">
+      <div class="total-row d-flex justify-content-between mb-2">
+        <span class="total-label text-muted">{{ 'Original Subtotal'|t }}</span>
+        <span class="total-value original"><s>{{ summary.original_subtotal|commerce_price_format }}</s></span>
+      </div>
+      
+      {% if summary.total_savings.getNumber > 0 %}
+      <div class="total-row savings d-flex justify-content-between mb-2">
+        <span class="total-label">
+          <i class="fas fa-tag text-success me-1"></i>
+          {{ 'Volume Discount'|t }}
+          <span class="discount-percentage text-success">({{ summary.savings_percentage }}%)</span>
+        </span>
+        <span class="total-value text-success fw-bold">-{{ summary.total_savings|commerce_price_format }}</span>
+      </div>
+      {% endif %}
+      
+      <div class="total-row subtotal d-flex justify-content-between mb-2 border-top pt-2">
+        <span class="total-label fw-bold">{{ 'Wholesale Subtotal'|t }}</span>
+        <span class="total-value fw-bold">{{ summary.wholesale_subtotal|commerce_price_format }}</span>
+      </div>
+      
+      {# 税收占位符 - 需要实际计算 #}
+      <div class="total-row tax d-flex justify-content-between mb-2">
+        <span class="total-label text-muted">{{ 'Estimated Tax'|t }}</span>
+        <span class="total-value text-muted">$0.00</span>
+      </div>
+      
+      <div class="total-row shipping d-flex justify-content-between mb-2">
+        <span class="total-label text-muted">{{ 'Shipping'|t }}</span>
+        <span class="total-value text-muted">{{ 'Calculated at checkout'|t }}</span>
+      </div>
+      
+      <div class="total-row grand-total d-flex justify-content-between border-top pt-3 mt-2">
+        <span class="total-label fw-bold fs-5">{{ 'Grand Total'|t }}</span>
+        <span class="total-value fw-bold fs-5 text-primary">{{ summary.wholesale_subtotal|commerce_price_format }}</span>
+      </div>
+    </div>
+    
+    {% if summary.total_savings.getNumber > 0 %}
+    <div class="savings-message alert alert-success mt-4">
+      <div class="d-flex align-items-center">
+        <div class="message-icon me-3">
+          <i class="fas fa-award fa-2x"></i>
+        </div>
+        <div class="message-content">
+          <strong>{{ 'Great Deal!'|t }}</strong><br>
+          {{ 'You saved ' ~ summary.total_savings|commerce_price_format ~ ' with wholesale pricing!'|t }}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>

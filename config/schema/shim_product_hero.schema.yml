@@ -1,0 +1,151 @@
+# modules/shim_product_hero/config/schema/shim_product_hero.schema.yml
+shim_product_hero.settings:
+  type: config_object
+  label: 'Shim Product Hero Settings'
+  mapping:
+    wholesale:
+      type: mapping
+      label: 'Wholesale Settings'
+      mapping:
+        min_quantity:
+          type: integer
+          label: 'Minimum Quantity'
+          default: 1
+        default_multiple:
+          type: integer
+          label: 'Default Quantity Multiple'
+          default: 12
+        enable_quantity_suggestions:
+          type: boolean
+          label: 'Enable Quantity Suggestions'
+          default: true
+    
+    performance:
+      type: mapping
+      label: 'Performance Settings'
+      mapping:
+        cache_enabled:
+          type: boolean
+          label: 'Enable Caching'
+          default: true
+        cache_duration:
+          type: integer
+          label: 'Cache Duration (seconds)'
+          default: 300
+        preview_timeout:
+          type: integer
+          label: 'Preview Timeout (seconds)'
+          default: 30
+        enable_batch_processing:
+          type: boolean
+          label: 'Enable Batch Processing'
+          default: true
+    
+    debug:
+      type: mapping
+      label: 'Debug Settings'
+      mapping:
+        enabled:
+          type: boolean
+          label: 'Enable Debug Mode'
+          default: false
+        log_level:
+          type: string
+          label: 'Log Level'
+          default: 'info'
+        promotion_debug:
+          type: boolean
+          label: 'Promotion Debug'
+          default: false
+        coupon_debug:
+          type: boolean
+          label: 'Coupon Debug'
+          default: false
+        show_raw_data:
+          type: boolean
+          label: 'Show Raw Data'
+          default: false
+        log_to_file:
+          type: boolean
+          label: 'Log to File'
+          default: false
+        debug_file:
+          type: string
+          label: 'Debug File Path'
+          default: 'private://shim_product_hero_debug.log'
+    
+    form:
+      type: mapping
+      label: 'Form Settings'
+      mapping:
+        enable_quick_calculation:
+          type: boolean
+          label: 'Enable Quick Calculation'
+          default: true
+        ajax_debounce_delay:
+          type: integer
+          label: 'AJAX Debounce Delay (ms)'
+          default: 500
+        quick_debounce_delay:
+          type: integer
+          label: 'Quick Debounce Delay (ms)'
+          default: 100
+    
+    ui:
+      type: mapping
+      label: 'UI Settings'
+      mapping:
+        show_savings_percentage:
+          type: boolean
+          label: 'Show Savings Percentage'
+          default: true
+        highlight_discounts:
+          type: boolean
+          label: 'Highlight Discounts'
+          default: true
+        enable_image_modal:
+          type: boolean
+          label: 'Enable Image Modal'
+          default: true
+
+preview:
+  type: mapping
+  label: 'Preview Settings'
+  mapping:
+    persist_orders:
+      type: boolean
+      label: 'Persist Preview Orders'
+      default: true
+    cleanup_enabled:
+      type: boolean
+      label: 'Enable Automatic Cleanup'
+      default: true
+    cleanup_interval:
+      type: integer
+      label: 'Cleanup Interval (seconds)'
+      default: 300
+    max_concurrent_previews:
+      type: integer
+      label: 'Max Concurrent Previews'
+      default: 3
+    timeout:
+      type: integer
+      label: 'Preview Timeout (seconds)'
+      default: 30
+
+business_rules:
+  type: mapping
+  label: 'Business Rules'
+  mapping:
+    enable_tier_pricing:
+      type: boolean
+      label: 'Enable Tier Pricing'
+      default: false
+    enable_moq_validation:
+      type: boolean
+      label: 'Enable MOQ Validation'
+      default: true
+    enable_customer_levels:
+      type: boolean
+      label: 'Enable Customer Levels'
+      default: false

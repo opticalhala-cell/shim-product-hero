@@ -1,0 +1,123 @@
+# modules/shim_product_hero/shim_product_hero.routing.yml
+shim_product_hero.settings:
+  path: '/admin/config/shim-product-hero'
+  defaults:
+    _form: '\Drupal\shim_product_hero\Form\SettingsForm'
+    _title: 'Shim Product Hero Settings'
+  requirements:
+    _permission: 'administer shim product hero'
+
+shim_product_hero.bulk_update_status:
+  path: '/admin/commerce/orders/bulk-update-wholesale-status'
+  defaults:
+    _form: '\Drupal\shim_product_hero\Form\BulkUpdateWholesaleStatusForm'
+    _title: 'Bulk Update Wholesale Status'
+  requirements:
+    _permission: 'manage wholesale orders'
+
+shim_product_hero.admin_settings:
+  path: '/admin/config/shim-product-hero/settings'
+  defaults:
+    _form: '\Drupal\shim_product_hero\Form\AdminSettingsForm'
+    _title: 'Shim Product Hero Settings'
+  requirements:
+    _permission: 'administer shim_product_hero'
+
+shim_product_hero.debug_log:
+  path: '/shim-debug-log'
+  defaults:
+    _controller: '\Drupal\shim_product_hero\Controller\DebugLogController::log'
+  requirements:
+    _access: 'TRUE'
+
+
+
+
+
+
+
+# AJAX endpoints - 使用统一的前缀
+shim_product_hero.ajax_preview:
+  path: '/wholesale/ajax/preview/{product_id}'
+  defaults:
+    _controller: '\Drupal\shim_product_hero\Controller\WholesaleAjaxController::preview'
+    _title: 'Wholesale Preview'
+  requirements:
+    _access: 'TRUE'
+  options:
+    parameters:
+      product_id:
+        type: integer
+    
+shim_product_hero.ajax_add_to_cart:
+  path: '/wholesale/ajax/add-to-cart/{product_id}'
+  defaults:
+    _controller: '\Drupal\shim_product_hero\Controller\WholesaleAjaxController::addToCart'
+    _title: 'Add to Wholesale Cart'
+  requirements:
+    _access: 'TRUE'
+  options:
+    parameters:
+      product_id:
+        type: integer
+
+
+
+# 批发订单购物车
+
+shim_product_hero.wholesale_cart:
+  path: '/wholesale/cart'
+  defaults:
+    _controller: '\Drupal\shim_product_hero\Controller\WholesaleCartController::viewCart'
+    _title: 'Wholesale Cart'
+  requirements:
+    _custom_access: '\Drupal\shim_product_hero\Controller\WholesaleCartController::access'
+
+
+shim_product_hero.cart_remove_item:
+  path: '/cart/remove-item/{order_item_id}'
+  defaults:
+    _controller: '\Drupal\shim_product_hero\Controller\WholesaleCartController::removeItem'
+    _title: 'Remove Item'
+  requirements:
+    _custom_access: '\Drupal\shim_product_hero\Controller\WholesaleCartController::access'
+  options:
+    parameters:
+      order_item_id:
+        type: integer
+    no_cache: TRUE
+
+
+
+shim_product_hero.cart_update_quantity:
+  path: '/cart/update-quantity'
+  defaults:
+    _controller: '\Drupal\shim_product_hero\Controller\WholesaleCartController::updateQuantity'
+    _title: 'Update Quantity'
+  requirements:
+    _custom_access: '\Drupal\shim_product_hero\Controller\WholesaleCartController::access'
+  options:
+    no_cache: TRUE
+
+
+shim_product_hero.cart_remove_multiple:
+  path: '/cart/remove-multiple'
+  defaults:
+    _controller: '\Drupal\shim_product_hero\Controller\WholesaleCartController::removeMultiple'
+    _title: 'Remove Multiple Items'
+  requirements:
+    _custom_access: '\Drupal\shim_product_hero\Controller\WholesaleCartController::access'
+  options:
+    no_cache: TRUE
+
+shim_product_hero.wholesale_cart_clear:
+  path: '/cart/clear'
+  defaults:
+    _controller: '\Drupal\shim_product_hero\Controller\WholesaleCartController::clearCart'
+    _title: 'Clear Wholesale Cart'
+  requirements:
+    _custom_access: '\Drupal\shim_product_hero\Controller\WholesaleCartController::access'
+  options:
+    no_cache: TRUE
+
+

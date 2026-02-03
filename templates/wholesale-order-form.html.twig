@@ -1,0 +1,53 @@
+{#
+/**
+ * @file wholesale-order-form.html.twig
+ * Template for wholesale order form.
+ */
+#}
+<div{{ attributes.addClass('wholesale-order-form-wrapper') }}>
+  <div class="wholesale-form-header">
+    <h2>{{ 'Wholesale Order Form'|t }}</h2>
+    <p class="form-description">
+      {{ 'Minimum order quantity: 12 items. All quantities must be in multiples of 50.'|t }}
+    </p>
+  </div>
+
+  {# Variations table #}
+  {% if variations_table %}
+    <div class="variations-section">
+      {{ variations_table }}
+    </div>
+  {% endif %}
+
+  {# Coupon section #}
+  {% if coupon_section %}
+    <div class="coupon-section-wrapper">
+      {{ coupon_section }}
+    </div>
+  {% endif %}
+
+  {# Summary section #}
+  {% if summary %}
+    <div class="summary-section">
+      <h3>{{ 'Order Summary'|t }}</h3>
+      {{ summary }}
+    </div>
+  {% endif %}
+
+  {# Messages #}
+  {% if messages %}
+    <div class="form-messages-wrapper">
+      {{ messages }}
+    </div>
+  {% endif %}
+
+  {# Actions #}
+  {% if actions %}
+    <div class="form-actions-wrapper">
+      {{ actions }}
+    </div>
+  {% endif %}
+
+  {# Hidden fields #}
+  {{ hidden_fields }}
+</div>

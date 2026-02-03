@@ -1,0 +1,13 @@
+{# hero-variant-a.html.twig #}
+<section class="product-hero hero-a">
+  <div class="hero-grid">
+    <div class="hero-left">
+      {{ include('@shim_product_hero/hero-image.html.twig', {'image': image}) }}
+    </div>
+
+    <div class="hero-right">
+      <h1 class="product-model-name">{{ product.model }}</h1>
+      {{ form }}
+    </div>
+  </div>
+</section>

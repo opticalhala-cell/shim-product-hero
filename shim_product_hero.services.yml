@@ -1,0 +1,161 @@
+# modules/shim_product_hero/shim_product_hero.services.yml
+services:
+  # Core services (define first) - 保留核心服务
+  shim_product_hero.config_manager:
+    class: Drupal\shim_product_hero\Service\ConfigManager
+    arguments: ['@config.factory']
+
+  # 简化的调试工具（移除数据库依赖）
+  shim_product_hero.safe_debug:
+    class: Drupal\shim_product_hero\Utility\SafeDebug
+    shared: false
+
+
+  shim_product_hero.debug_gate:
+    class: Drupal\shim_product_hero\Service\DebugGate
+    arguments: ['@config.factory', '@current_user']
+
+
+
+  # ============ 其他必要的服务 ============
+
+  shim_product_hero.product_image_presenter:
+    class: Drupal\shim_product_hero\Service\ProductImagePresenter
+    arguments:
+      - '@config.factory'
+      - '@file_url_generator'
+    shared: false
+
+
+  # 其他服务...
+  shim_product_hero.hero_variant_resolver:
+    class: Drupal\shim_product_hero\Service\HeroVariantResolver
+    arguments:
+      - '@config.factory'
+      - '@current_user'
+      - '@request_stack'
+
+
+  shim_product_hero.quantity_collector:
+    class: Drupal\shim_product_hero\Service\QuantityCollector
+
+  shim_product_hero.form_helper:
+    class: Drupal\shim_product_hero\Service\FormHelper
+    shared: false
+
+  # Forms - 集成到产品页
+  shim_product_hero.smart_add_to_cart_form:
+    class: Drupal\shim_product_hero\Form\SmartAddToCartForm
+    arguments: 
+      - '@shim_product_hero.quantity_collector'
+      - '@shim_product_hero.wholesale_cart'
+      - '@shim_product_hero.wholesale_preview'
+    tags:
+      - { name: form_alter }
+
+  shim_product_hero.wholesale_cart_block:
+    class: Drupal\shim_product_hero\Plugin\Block\WholesaleCartSummaryBlock
+    arguments: 
+      - []
+      - 'wholesale_cart_summary'
+      - []
+      - '@commerce_cart.cart_provider'
+      - '@commerce_store.current_store'
+    tags:
+      - { name: 'block' }
+
+  # Price resolver for tier pricing
+  shim_product_hero.tier_price_resolver:
+    class: Drupal\shim_product_hero\Price\TierPriceResolver
+    arguments: ['@shim_product_hero.config_manager']
+    tags:
+      - { name: commerce_price.price_resolver, priority: 200 }
+
+  # Preview service
+  shim_product_hero.wholesale_preview:
+    class: Drupal\shim_product_hero\Service\WholesalePreviewService
+    arguments:
+      - '@entity_type.manager'
+      - '@commerce_price.chain_price_resolver'
+      - '@commerce_price.currency_formatter'
+      - '@logger.factory'
+      - '@shim_product_hero.order_item_checker'
+
+  shim_product_hero.wholesale_cart:
+    class: Drupal\shim_product_hero\Service\WholesaleCartService
+    arguments:
+      - '@commerce_cart.cart_provider'
+      - '@commerce_cart.cart_manager'
+      - '@commerce_store.current_store'
+      - '@entity_type.manager'
+
+  # AJAX Controller
+  controller.wholesale_ajax:
+    class: Drupal\shim_product_hero\Controller\WholesaleAjaxController
+    arguments:
+      - '@shim_product_hero.wholesale_preview'
+      - '@shim_product_hero.wholesale_cart'
+      - '@shim_product_hero.config_manager'
+    tags:
+      - { name: controller }
+
+  # 产品图像处理器
+  shim_product_hero.product_thumbnail:
+    class: Drupal\shim_product_hero\Service\ProductThumbnail
+    arguments: ['@file_url_generator']
+    shared: false
+
+  # 颜色属性提取器
+  shim_product_hero.color_extractor:
+    class: Drupal\shim_product_hero\Service\ColorExtractor
+    shared: false
+
+
+  shim_product_hero.wholesale_cart_operations:
+    class: Drupal\shim_product_hero\Service\WholesaleCartOperations
+    arguments:
+      - '@commerce_cart.cart_provider'
+      - '@commerce_cart.cart_manager'
+      - '@commerce_store.current_store'
+      - '@entity_type.manager'
+      - '@messenger'
+      - '@logger.factory'
+      - '@current_user'
+
+  # 订单项类型检查器
+  shim_product_hero.order_item_checker:
+    class: Drupal\shim_product_hero\Service\OrderItemChecker
+    arguments: ['@entity_type.manager']
+
+  shim_product_hero.wholesale_cart_display:
+    class: Drupal\shim_product_hero\Service\WholesaleCartDisplay
+  
+  shim_product_hero.theme_preprocess:
+    class: Drupal\shim_product_hero\EventSubscriber\ThemePreprocessSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  shim_product_hero.wholesale_cart_item_processor:
+    class: Drupal\shim_product_hero\Service\WholesaleCartItemProcessor
+    arguments: ['@entity_type.manager', '@logger.factory', '@renderer']
+
+
+  shim_product_hero.wholesale_cart_controller:
+    class: Drupal\shim_product_hero\Controller\WholesaleCartController
+    arguments:
+      - '@commerce_cart.cart_provider'
+      - '@commerce_cart.cart_manager'
+      - '@commerce_store.current_store'
+      - '@shim_product_hero.wholesale_cart_display'
+      - '@shim_product_hero.wholesale_cart'
+      - '@shim_product_hero.wholesale_cart_item_processor'
+      - '@shim_product_hero.wholesale_cart_operations'
+      - '@renderer'
+      - '@entity_type.manager'
+      - '@logger.factory'
+    tags:
+      - { name: controller }
+
+
+
+   

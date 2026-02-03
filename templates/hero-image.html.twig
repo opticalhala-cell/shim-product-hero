@@ -1,0 +1,18 @@
+{#
+  Variables:
+  - image.url
+  - image.raw_url
+  - image.alt
+  - image.watermark
+#}
+
+<div class="hero-image">
+  <div class="image-bg"
+       style="background-image:url('{{ image.raw_url }}')"></div>
+
+  <img src="{{ image.url }}" alt="{{ image.alt }}">
+
+  {% if image.watermark %}
+    <div class="brand-watermark">{{ image.watermark }}</div>
+  {% endif %}
+</div>

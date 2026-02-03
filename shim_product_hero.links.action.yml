@@ -1,0 +1,13 @@
+shim_product_hero.bulk_update_wholesale_status:
+  route_name: shim_product_hero.bulk_update_status
+  title: 'Bulk update wholesale status'
+  appears_on:
+    - view.wholesale_orders.page_1
+
+
+
+shim_product_hero.bulk_update_status_action:
+  route_name: shim_product_hero.bulk_update_status
+  title: 'Bulk update wholesale status'
+  appears_on:
+    - view.commerce_orders.page_1

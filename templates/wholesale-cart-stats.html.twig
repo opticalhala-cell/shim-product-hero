@@ -1,0 +1,59 @@
+<div{{ attributes.addClass('row g-3 mb-4') }}>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon text-primary mb-2">
+          <i class="fas fa-boxes fa-2x"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value fs-3 fw-bold">{{ summary.total_quantity }}</div>
+          <div class="stat-label text-muted">{{ 'Total Items'|t }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon text-info mb-2">
+          <i class="fas fa-cube fa-2x"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value fs-3 fw-bold">{{ summary.item_count }}</div>
+          <div class="stat-label text-muted">{{ 'Products'|t }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon text-success mb-2">
+          <i class="fas fa-percentage fa-2x"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value fs-3 fw-bold">{{ summary.savings_percentage }}%</div>
+          <div class="stat-label text-muted">{{ 'Discount'|t }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  {% if summary.total_savings.getNumber > 0 %}
+  <div class="col-6 col-md-3">
+    <div class="card border-success shadow-sm h-100 bg-success bg-opacity-10">
+      <div class="card-body text-center">
+        <div class="stat-icon text-white mb-2">
+          <i class="fas fa-piggy-bank fa-2x"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value fs-3 fw-bold text-white">-{{ summary.total_savings|commerce_price_format }}</div>
+          <div class="stat-label text-white">{{ 'You Save'|t }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>

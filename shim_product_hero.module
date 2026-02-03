@@ -1,0 +1,505 @@
+<?php
+
+/**
+ * @file
+ * Module file for shim_product_hero.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\commerce_product\Entity\ProductInterface;
+
+/**
+ * Implements hook_theme().
+ */
+function shim_product_hero_theme($existing, $type, $theme, $path) {
+  // 获取模块路径
+  $module_path = \Drupal::service('extension.list.module')->getPath('shim_product_hero');
+
+  return [
+    'product_hero_variant_a' => [
+      'variables' => [
+        'product' => NULL,
+        'image' => NULL,
+        'form' => NULL,
+      ],
+      'template' => 'hero-variant-a',  // 对应 hero-variant-a.html.twig
+      'path' => $module_path . '/templates',
+    ],
+    'product_hero_variant_b' => [
+      'variables' => [
+        'product' => NULL,
+        'image' => NULL,
+      ],
+      'template' => 'hero-variant-b',
+      'path' => $module_path . '/templates',
+    ],
+    'hero_image' => [
+      'variables' => [
+        'image' => NULL,
+      ],
+      'template' => 'hero-image',
+      'path' => $module_path . '/templates',
+    ],
+    'wholesale_order_form' => [
+      'render element' => 'form',
+      'template' => 'wholesale-order-form',
+      'path' => $module_path . '/templates',
+    ],
+    'wholesale_variations_table' => [
+      'variables' => [
+        'table' => [],
+        'header' => [],
+        'rows' => [],
+        'attributes' => [],
+        'caption' => '',
+        'empty' => '',
+      ],
+      'template' => 'wholesale-variations-table',
+      'path' => $module_path . '/templates',
+    ],
+    'wholesale_summary' => [
+      'variables' => [
+        'summary' => [],
+        'totals' => [],
+        'promotions' => [],
+        'hints' => [],
+      ],
+      'template' => 'wholesale-summary',
+      'path' => $module_path . '/templates',
+    ],
+    'wholesale_variation_row' => [
+      'variables' => [
+        'variation' => NULL,
+        'thumb' => '',
+        'color' => '',
+        'sku' => '',
+        'price' => '',
+        'quantity_input' => [],
+        'line_total' => '',
+        'attributes' => [],
+      ],
+      'template' => 'wholesale-variation-row',
+      'path' => $module_path . '/templates',
+    ],
+
+    // 新增批发购物车主题钩子
+    'wholesale_cart_stats' => [
+      'variables' => [
+        'summary' => NULL,
+      ],
+      'template' => 'wholesale-cart-stats',
+      'path' => $module_path . '/templates',
+    ],
+    'wholesale_cart_item' => [
+      'variables' => [
+        'item' => NULL,
+      ],
+      'template' => 'wholesale-cart-item',
+      'path' => $module_path . '/templates',
+    ],
+    'wholesale_cart_totals' => [
+      'variables' => [
+        'summary' => NULL,
+      ],
+      'template' => 'wholesale-cart-totals',
+      'path' => $module_path . '/templates',
+    ],
+    'wholesale_cart_summary' => [
+      'variables' => [
+        'summary' => NULL,
+        'cart' => NULL,
+      ],
+      'template' => 'wholesale-cart-summary',
+      'path' => $module_path . '/templates',
+    ],
+    'wholesale_order_item' => [
+      'variables' => [
+        'order_item' => NULL,
+        'original_price' => NULL,
+        'wholesale_price' => NULL,
+        'line_savings' => NULL,
+      ],
+      'template' => 'wholesale-order-item',
+      'path' => $module_path . '/templates',
+    ],
+
+    'wholesale_cart_table' => [
+      'variables' => [
+        'items' => [],
+      ],
+      'template' => 'wholesale-cart-table',
+      'path' => $module_path . '/templates',
+    ],
+
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for product hero templates.
+ */
+function shim_product_hero_preprocess_product_hero_variant_a(&$variables) {
+  // 添加必要的变量
+  if (!isset($variables['#cache'])) {
+    $variables['#cache'] = [
+      'max-age' => 0,
+    ];
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for product hero templates.
+ */
+function shim_product_hero_preprocess_product_hero_variant_b(&$variables) {
+  // 添加必要的变量
+  if (!isset($variables['#cache'])) {
+    $variables['#cache'] = [
+      'max-age' => 0,
+    ];
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for hero image template.
+ */
+function shim_product_hero_preprocess_hero_image(&$variables) {
+  // 确保 image 变量有正确的结构
+  if (!isset($variables['image'])) {
+    $variables['image'] = [
+      'url' => '',
+      'raw_url' => '',
+      'alt' => '',
+      'watermark' => '',
+    ];
+  }
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function shim_product_hero_page_attachments(array &$attachments) {
+  // 只在产品页面添加库
+  $route_match = \Drupal::routeMatch();
+  $product = $route_match->getParameter('commerce_product');
+  
+  if ($product) {
+    $attachments['#attached']['library'][] = 'shim_product_hero/hero-styles';
+  }
+}
+
+/**
+ * Implements hook_help().
+ */
+function shim_product_hero_help($route_name, \Drupal\Core\Routing\RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.shim_product_hero':
+      $output = '';
+      $output .= '<h3>' . t('Shim Product Hero') . '</h3>';
+      $output .= '<p>' . t('Provides an A/B testing product hero block for wholesale order experience.') . '</p>';
+      $output .= '<h3>' . t('Uses') . '</h3>';
+      $output .= '<dl>';
+      $output .= '<dt>' . t('Product Hero Block') . '</dt>';
+      $output .= '<dd>' . t('Displays a product hero section on product pages with two variants (A and B) for A/B testing.') . '</dd>';
+      $output .= '<dt>' . t('Smart Wholesale Order Form') . '</dt>';
+      $output .= '<dd>' . t('Provides a form for submitting wholesale orders with MOQ validation.') . '</dd>';
+      $output .= '<dt>' . t('Wholesale Status Field') . '</dt>';
+      $output .= '<dd>' . t('Adds a custom status field to wholesale orders for tracking order progress.') . '</dd>';
+      $output .= '</dl>';
+      return $output;
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for commerce_order.
+ */
+function shim_product_hero_commerce_order_presave(\Drupal\Core\Entity\EntityInterface $entity) {
+  // 如果是批发订单，确保状态字段有值
+  if ($entity->getEntityTypeId() === 'commerce_order' && $entity->bundle() === 'wholesale_order') {
+    if ($entity->get('field_wholesale_status')->isEmpty()) {
+      $entity->set('field_wholesale_status', 'draft');
+    }
+  }
+}
+
+function shim_product_hero_commerce_order_view_alter(array &$build, \Drupal\Core\Entity\EntityInterface $entity, \Drupal\Core\Entity\Display\EntityViewDisplayInterface $display) {
+  if ($entity->getEntityTypeId() === 'commerce_order' && $display->getMode() === 'cart') {
+    // 检查是否有促销
+    $adjustments = $entity->getAdjustments();
+    $has_promotions = false;
+    
+    foreach ($adjustments as $adjustment) {
+      if ($adjustment->getType() === 'promotion') {
+        $has_promotions = true;
+        break;
+      }
+    }
+    
+    if ($has_promotions) {
+      // 在购物车视图的顶部添加促销信息
+      $build['promotion_summary'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['cart-promotion-summary']],
+        '#weight' => -10,
+        'content' => [
+          '#markup' => '<div class="cart-promotions">
+            <h3>' . t('Applied Promotions') . '</h3>
+            <ul class="applied-promotions-list"></ul>
+          </div>',
+        ],
+      ];
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function shim_product_hero_preprocess_smart_add_to_cart_form(&$variables) {
+  $variables['#attached']['library'][] = 'shim_product_hero/wholesale-calculator';
+}
+
+function shim_product_hero_preprocess_wholesale_order_form(array &$variables) {
+  $form = &$variables['form'];
+  
+  // 确保主题包装器正确
+  $form['#theme_wrappers'] = ['form'];
+  
+  // 传递重要变量
+  $variables['product'] = $form['#product'] ?? NULL;
+  
+  // 获取渲染器服务
+  $renderer = \Drupal::service('renderer');
+  
+  // 渲染各个部分
+  if (isset($form['variations_table'])) {
+    $variables['variations_table'] = $renderer->render($form['variations_table']);
+  } else {
+    $variables['variations_table'] = '';
+  }
+  
+  if (isset($form['summary'])) {
+    $variables['summary'] = $renderer->render($form['summary']);
+  } else {
+    $variables['summary'] = '';
+  }
+  
+  if (isset($form['coupon_section'])) {
+    $variables['coupon_section'] = $renderer->render($form['coupon_section']);
+  } else {
+    $variables['coupon_section'] = '';
+  }
+  
+  if (isset($form['messages'])) {
+    $variables['messages'] = $renderer->render($form['messages']);
+  } else {
+    $variables['messages'] = '';
+  }
+  
+  if (isset($form['actions'])) {
+    $variables['actions'] = $renderer->render($form['actions']);
+  } else {
+    $variables['actions'] = '';
+  }
+  
+  // 隐藏字段
+  $hidden_fields = ['product_id', 'form_build_id', 'form_id', 'form_token'];
+  $variables['hidden_fields'] = '';
+  foreach ($hidden_fields as $key) {
+    if (isset($form[$key])) {
+      $variables['hidden_fields'] .= $renderer->render($form[$key]);
+      unset($form[$key]);
+    }
+  }
+  
+  // 添加CSS类
+  $variables['attributes']['class'][] = 'wholesale-order-form';
+  
+  // 添加数据属性
+  if ($variables['product']) {
+    $variables['attributes']['data-product-id'] = $variables['product']->id();
+  }
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter() for form.
+ */
+function shim_product_hero_theme_suggestions_form_alter(array &$suggestions, array $variables) {
+  $element = $variables['element'];
+  
+  if (isset($element['#form_id'])) {
+    if ($element['#form_id'] === 'shim_product_hero_smart_add_to_cart_form') {
+      $suggestions[] = 'form__wholesale_order_form';
+    }
+  }
+}
+
+function shim_product_hero_preprocess_wholesale_variations_table(array &$variables) {
+  $variables['attributes']['class'][] = 'wholesale-variations-table';
+  $variables['attributes']['class'][] = 'table';
+  $variables['attributes']['class'][] = 'table-responsive';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for wholesale_summary.
+ */
+function shim_product_hero_preprocess_wholesale_summary(array &$variables) {
+  $variables['attributes']['class'][] = 'wholesale-summary';
+  $variables['attributes']['class'][] = 'order-summary';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for wholesale_variation_row.
+ */
+function shim_product_hero_preprocess_wholesale_variation_row(array &$variables) {
+  $variation = $variables['variation'];
+  
+  if ($variation) {
+    // Add data attributes
+    $variables['attributes']['data-variation-id'] = $variation->id();
+    $variables['attributes']['data-sku'] = $variables['sku'];
+    
+    // Add CSS classes
+    $variables['attributes']['class'][] = 'variation-row';
+    $variables['attributes']['class'][] = 'variation-' . $variation->id();
+  }
+}
+/**
+ * Implements hook_preprocess_HOOK() for wholesale_cart_totals.
+ */
+function shim_product_hero_preprocess_wholesale_cart_totals(&$variables) {
+  $summary = $variables['summary'];
+  
+  // 确保所有价格都是 Price 对象
+  if (isset($summary['original_subtotal']) && !$summary['original_subtotal'] instanceof \Drupal\commerce_price\Price) {
+    $summary['original_subtotal'] = new \Drupal\commerce_price\Price((string) $summary['original_subtotal'], 'USD');
+  }
+  
+  if (isset($summary['wholesale_subtotal']) && !$summary['wholesale_subtotal'] instanceof \Drupal\commerce_price\Price) {
+    $summary['wholesale_subtotal'] = new \Drupal\commerce_price\Price((string) $summary['wholesale_subtotal'], 'USD');
+  }
+  
+  if (isset($summary['total_savings']) && !$summary['total_savings'] instanceof \Drupal\commerce_price\Price) {
+    $summary['total_savings'] = new \Drupal\commerce_price\Price((string) $summary['total_savings'], 'USD');
+  }
+  
+  $variables['summary'] = $summary;
+  
+  // 添加 CSS 类
+  $variables['attributes'] = new \Drupal\Core\Template\Attribute(['class' => ['wholesale-cart-totals']]);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for wholesale_cart_stats.
+ */
+function shim_product_hero_preprocess_wholesale_cart_stats(&$variables) {
+  $variables['attributes'] = new \Drupal\Core\Template\Attribute(['class' => ['wholesale-cart-stats']]);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for wholesale_cart_summary.
+ */
+function shim_product_hero_preprocess_wholesale_cart_summary(&$variables) {
+  $variables['attributes'] = new \Drupal\Core\Template\Attribute(['class' => ['wholesale-cart-summary']]);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for wholesale_order_item.
+ */
+function shim_product_hero_preprocess_wholesale_order_item(&$variables) {
+  $order_item = $variables['order_item'];
+  
+  // 确保价格是 Price 对象
+  if (isset($variables['original_price']) && !$variables['original_price'] instanceof \Drupal\commerce_price\Price) {
+    $variables['original_price'] = new \Drupal\commerce_price\Price((string) $variables['original_price'], 'USD');
+  }
+  
+  if (isset($variables['wholesale_price']) && !$variables['wholesale_price'] instanceof \Drupal\commerce_price\Price) {
+    $variables['wholesale_price'] = new \Drupal\commerce_price\Price((string) $variables['wholesale_price'], 'USD');
+  }
+  
+  if (isset($variables['line_savings']) && !$variables['line_savings'] instanceof \Drupal\commerce_price\Price) {
+    $variables['line_savings'] = new \Drupal\commerce_price\Price((string) $variables['line_savings'], 'USD');
+  }
+  
+  $variables['attributes'] = new \Drupal\Core\Template\Attribute(['class' => ['wholesale-order-item']]);
+}
+
+
+
+function shim_product_hero_preprocess_wholesale_cart_item(&$variables) {
+  // Minimal processing - just set classes
+  $variables['attributes'] = new \Drupal\Core\Template\Attribute(['class' => ['wholesale-cart-item']]);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for wholesale_cart_table.
+ */
+function shim_product_hero_preprocess_wholesale_cart_table(&$variables) {
+  $variables['attributes'] = new \Drupal\Core\Template\Attribute(['class' => ['wholesale-cart-table']]);
+}
+
+
+/**
+ * Implements hook_preprocess_HOOK() for commerce_order_item.
+ */
+function shim_product_hero_preprocess_commerce_order_item(&$variables) {
+  $order_item = $variables['order_item'];
+  
+  if ($order_item->bundle() === 'wholesale_item') {
+    // 添加批发订单项特定预处理
+    $purchased_entity = $order_item->getPurchasedEntity();
+    if ($purchased_entity && method_exists($purchased_entity, 'getPrice')) {
+      $original_price = $purchased_entity->getPrice();
+      $wholesale_price = $order_item->getUnitPrice();
+      
+      if ($original_price && $wholesale_price) {
+        $line_savings = $original_price->multiply($order_item->getQuantity())
+          ->subtract($wholesale_price->multiply($order_item->getQuantity()));
+        
+        $variables['original_price'] = $original_price;
+        $variables['wholesale_price'] = $wholesale_price;
+        $variables['line_savings'] = $line_savings;
+        $variables['savings_percentage'] = $original_price->getNumber() > 0 ?
+          round((($original_price->getNumber() - $wholesale_price->getNumber()) / $original_price->getNumber()) * 100, 1) : 0;
+        
+        // 使用批发订单项模板
+        $variables['theme_hook_suggestion'] = 'wholesale_order_item';
+      }
+    }
+    
+    // 添加 CSS 类
+    $variables['attributes']['class'][] = 'commerce-order-item--wholesale';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for commerce-cart-form.html.twig
+ */
+function shim_product_hero_preprocess_commerce_cart_form(&$variables) {
+  $order = $variables['form']['#order'];
+  
+  if ($order && $order->bundle() === 'wholesale_order') {
+    $cartDisplay = \Drupal::service('shim_product_hero.wholesale_cart_display');
+    $summary = $cartDisplay->getCartSummaryWithSavings($order);
+    
+    if (!empty($summary)) {
+      $variables['wholesale_summary'] = $summary;
+      
+      // 在订单总额上方显示节省信息
+      if ($summary['total_savings']->getNumber() > 0) {
+        $variables['order_total_suffix'] = [
+          '#markup' => '<div class="wholesale-cart-total-savings">
+            <div class="original-subtotal">
+              <span class="label">' . t('Original:') . '</span>
+              <span class="value"><s>' . $cartDisplay->formatPrice($summary['original_subtotal']) . '</s></span>
+            </div>
+            <div class="savings">
+              <span class="label">' . t('You Save:') . '</span>
+              <span class="value">-' . $cartDisplay->formatPrice($summary['total_savings']) . '</span>
+              <span class="percentage">(' . $summary['savings_percentage'] . '%)</span>
+            </div>
+          </div>',
+        ];
+      }
+    }
+  }
+}

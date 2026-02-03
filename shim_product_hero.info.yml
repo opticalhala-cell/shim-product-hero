@@ -1,0 +1,26 @@
+name: 'Shim Product Hero'
+type: module
+description: '为产品内页提供首屏 A/B 测试板块，提供智能批发表单和后台'
+package: 'Custom'
+core_version_requirement: ^10
+dependencies:
+  - drupal:commerce_product
+  - drupal:commerce_order
+  - drupal:commerce_promotion
+  - drupal:commerce_checkout
+  - drupal:commerce_shipping
+  - drupal:commerce_cart
+  - drupal:image
+  - drupal:views
+  - drupal:field
+  - drupal:options
+  - drupal:workflows
+  - drupal:state_machine
+
+php: 8.1
+
+configure: shim_product_hero.settings
+
+# Libraries for frontend styling
+libraries:
+  - shim_product_hero/hero-styles

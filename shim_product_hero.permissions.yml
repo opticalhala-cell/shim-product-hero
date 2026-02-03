@@ -1,0 +1,16 @@
+administer shim product hero:
+  title: 'Administer Shim Product Hero'
+  description: 'Configure Shim Product Hero module settings.'
+  restrict access: true
+
+view product hero:
+  title: 'View product hero'
+  description: 'View the product hero block on product pages.'
+
+create wholesale orders:
+  title: 'Create wholesale orders'
+  description: 'Create new wholesale orders.'
+
+manage wholesale orders:
+  title: 'Manage wholesale orders'
+  description: 'View, edit, and update wholesale orders.'

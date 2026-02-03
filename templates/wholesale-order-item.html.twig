@@ -1,0 +1,55 @@
+<div{{ attributes.addClass('wholesale-order-item') }}>
+  {% if order_item %}
+    <div class="order-item-header">
+      <h4>{{ order_item.getTitle }}</h4>
+      {% if order_item.getPurchasedEntity %}
+        {% set sku = order_item.getPurchasedEntity.getSku %}
+        {% if sku %}
+          <div class="item-sku">{{ 'SKU'|t }}: {{ sku }}</div>
+        {% endif %}
+      {% endif %}
+    </div>
+    
+    <div class="order-item-details">
+      {% if original_price and wholesale_price %}
+        <div class="price-comparison">
+          <div class="price-row">
+            <span class="price-label">{{ 'Original'|t }}:</span>
+            <span class="original-price"><s>{{ original_price|commerce_price_format }}</s></span>
+            <span class="price-unit">/each</span>
+          </div>
+          
+          <div class="price-row">
+            <span class="price-label">{{ 'Wholesale'|t }}:</span>
+            <span class="wholesale-price">{{ wholesale_price|commerce_price_format }}</span>
+            <span class="price-unit">/each</span>
+          </div>
+          
+          {% if line_savings.getNumber > 0 %}
+          <div class="price-row savings">
+            <span class="price-label">{{ 'You Save'|t }}:</span>
+            <span class="savings-amount">-{{ line_savings|commerce_price_format }}</span>
+            {% set savings_percentage = (original_price.getNumber > 0) ? 
+              round(((original_price.getNumber - wholesale_price.getNumber) / original_price.getNumber) * 100, 1) : 0 %}
+            <span class="savings-percentage">({{ savings_percentage }}%)</span>
+          </div>
+          {% endif %}
+        </div>
+      {% endif %}
+      
+      <div class="quantity-info">
+        <span class="quantity-label">{{ 'Quantity'|t }}:</span>
+        <span class="quantity-value">{{ order_item.getQuantity }}</span>
+      </div>
+      
+      <div class="line-total">
+        <span class="total-label">{{ 'Line Total'|t }}:</span>
+        <span class="total-value">
+          {% if wholesale_price %}
+            {{ wholesale_price.multiply(order_item.getQuantity)|commerce_price_format }}
+          {% endif %}
+        </span>
+      </div>
+    </div>
+  {% endif %}
+</div>
